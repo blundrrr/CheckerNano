@@ -1,0 +1,22 @@
+{
+  "name": "checker-backend",
+  "version": "0.1.0",
+  "description": "Backend for Checker Nano 7: balance feed, non-custodial transfer preparation and broadcast for Solana",
+  "license": "MIT",
+  "private": true,
+  "main": "src/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "db:migrate": "node src/db/migrate.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "axios": "^1.12.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "pg": "^8.13.1",
+    "ws": "^8.18.3"
+  }
+}

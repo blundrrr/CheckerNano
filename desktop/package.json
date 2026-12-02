@@ -1,0 +1,37 @@
+{
+  "name": "checker-desktop",
+  "version": "0.1.0",
+  "description": "Checker Nano 7 Desktop app companion: balance sync + offline signing via the iPod disk",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/link.test.js",
+    "pack": "electron-builder --mac --dir",
+    "dist": "electron-builder --mac"
+  },
+  "dependencies": { "ws": "^8.18.0" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "xyz.cchecker.nano",
+    "productName": "Checker Nano",
+    "asar": false,
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "presence.js",
+      "lib/**",
+      "renderer/**",
+      "native/**",
+      "build/icon.png",
+      "build/icon-mac.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.finance",
+      "icon": "build/icon.icns",
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }]
+    }
+  }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Strict CSP: only local scripts and styles, no remote anything. The UI never needs the network (the main process does that). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checker Nano</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="drag"></div>
+
+<aside class="side">
+  <div class="device">
+    <div class="ipod" id="ipodBox">
+      <div class="glow"></div>
+      <img id="ipodImg" alt="iPod nano 7" draggable="false">
+    </div>
+    <h1>Checker Nano 7</h1>
+    <div class="status" id="status" data-s="searching"><i></i><span id="statusText">Looking for your iPod…</span></div>
+  </div>
+
+  <dl class="facts">
+    <div class="fact">
+      <dt>Address</dt>
+      <dd><button class="addr" id="addr" title="Copy address" disabled>Waiting for iPod</button></dd>
+    </div>
+    <div class="fact">
+      <dt>Battery</dt>
+      <dd>
+        <div class="batt" id="batt" data-lvl="none">
+          <span class="body"><span class="fill" id="battFill"></span><svg class="bolt" viewBox="0 0 24 24"><path d="M13 3 6 13.5h5L10 21l8-11h-5z"/></svg></span><span class="cap"></span>
+        </div>
+      </dd>
+    </div>
+    <div class="fact">
+      <dt>Network</dt>
+      <dd><span class="net" id="net" data-s="off"><i></i><span id="netText">Offline</span></span></dd>
+    </div>
+  </dl>
+
+  <!-- Status messages first, then the Eject button pinned to the very bottom of the sidebar -->
+  <p class="note" id="note"></p>
+
+  <button class="btn pill eject" id="eject" disabled>
+    <svg viewBox="0 0 24 24"><path d="M12 5 5 14h14zM5 18.5h14"/></svg><span id="ejectText">Eject iPod</span>
+  </button>
+</aside>
+
+<main class="main">
+  <header class="balance">
+    <span class="eyebrow">Balance</span>
+    <div class="amount"><span id="sol">–</span><small>SOL</small></div>
+    <span class="usd">≈ $<span id="usd">–</span></span>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tile" role="tab" data-view="deposit">
+      <svg viewBox="0 0 24 24"><path d="M6 8v10h10M6 18 18 6"/></svg><span>Deposit</span>
+    </button>
+    <button class="tile" role="tab" data-view="withdraw">
+      <svg viewBox="0 0 24 24"><path d="M8 6h10v10M6 18 18 6"/></svg><span>Withdraw</span>
+    </button>
+    <button class="tile" role="tab" data-view="history">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3 1.8"/></svg><span>History</span>
+    </button>
+  </nav>
+
+  <!-- DEPOSIT -->
+  <section class="view" id="view-deposit" hidden>
+    <div class="deposit">
+      <button class="qr" id="qrCard" title="Click to enlarge" aria-label="Enlarge QR code"></button>
+      <div class="dep-info">
+        <h2>Receive SOL</h2>
+        <p class="dim">Scan the code or copy the address below. Only send assets on the Solana network.</p>
+        <label>Your address</label>
+        <div class="addr-box" id="depAddr">—</div>
+        <div class="row">
+          <button class="btn pill" id="copyAddr"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span>Copy address</span></button>
+          <button class="btn sq" id="solscanAddr" title="View on Solscan"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 17.5v-9A1.5 1.5 0 0 1 7.5 7H11"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WITHDRAW -->
+  <section class="view" id="view-withdraw" hidden>
+    <form class="withdraw" id="wdForm" autocomplete="off" spellcheck="false">
+      <div class="field">
+        <label for="to">Recipient address</label>
+        <div class="input">
+          <input id="to" placeholder="Solana address" autocapitalize="off">
+          <button type="button" class="chip" id="paste">Paste</button>
+        </div>
+        <small class="err" id="toErr"></small>
+      </div>
+      <div class="field">
+        <label for="amt">Amount</label>
+        <div class="input">
+          <input id="amt" inputmode="decimal" placeholder="0.00">
+          <span class="unit">SOL</span>
+          <button type="button" class="chip" id="max">Max</button>
+        </div>
+        <small class="err" id="amtErr"></small>
+        <small class="approx" id="amtUsd" hidden></small>
+      </div>
+
+      <dl class="fees pop" id="fees" hidden>
+        <div><dt>Network fee</dt><dd id="feeVal">–</dd></div>
+        <div><dt>Total</dt><dd id="feeTotal">–</dd></div>
+      </dl>
+
+      <ol class="steps pop" id="steps" hidden>
+        <li data-k="preparing"><i></i>Building transaction</li>
+        <li data-k="sending"><i></i>Sending to the iPod</li>
+        <li data-k="waiting-device"><i></i>Confirm on the iPod and enter your PIN</li>
+        <li data-k="submitting"><i></i>Broadcasting</li>
+      </ol>
+
+      <div class="result pop" id="result" hidden></div>
+
+      <button type="submit" class="btn pill primary" id="send" disabled>Plug in the iPod to send</button>
+    </form>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="view-history" hidden>
+    <div class="list" id="txs"></div>
+  </section>
+
+</main>
+
+<div class="overlay" id="txOverlay" hidden>
+  <div class="sheet" id="txSheet" role="dialog" aria-modal="true" aria-label="Transaction details">
+    <button class="close" id="txClose" aria-label="Close">×</button>
+    <div id="txDetail"></div>
+  </div>
+</div>
+
+<div class="zoom" id="zoom" hidden><div class="zoom-card" id="zoomCard"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="qr.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
